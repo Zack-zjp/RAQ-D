@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>RAQ-D ????</title>
+  <title>RAQ-D Questionnaire</title>
   <style>
     :root {
       --bg: #f5f7fb;
@@ -89,45 +89,45 @@
 <body>
   <div class="wrap">
     <div class="card" id="intro">
-      <h1>RAQ-D ???????????</h1>
-      <p class="muted">?????The Development of the Remarital Assessment Questionnaire for Divorced Persons (RAQ-D)??????????????????</p>
+      <h1>RAQ-D Remarital Assessment Questionnaire</h1>
+      <p class="muted">Based on the questionnaire content in "The Development of the Remarital Assessment Questionnaire for Divorced Persons (RAQ-D)".</p>
       <div class="btn-row">
-        <button class="primary" id="startFemale">????????38??</button>
-        <button class="primary" id="startMale">????????14??</button>
+        <button class="primary" id="startFemale">Start Female Version (38 items)</button>
+        <button class="primary" id="startMale">Start Male Version (14 items)</button>
       </div>
     </div>
 
     <div class="card hidden" id="metaCard">
       <h2 id="formTitle"></h2>
-      <p class="muted">?????????Strongly Agree / Agree / Neutral / Disagree / Strongly Disagree / Does not apply?</p>
+      <p class="muted">Response options: Strongly Agree / Agree / Neutral / Disagree / Strongly Disagree / Does not apply.</p>
     </div>
 
     <div id="questions"></div>
 
     <div class="card hidden" id="actionCard">
       <div class="btn-row">
-        <button class="primary" id="submitBtn">???????</button>
-        <button id="resetBtn">????</button>
+        <button class="primary" id="submitBtn">Submit and Calculate</button>
+        <button id="resetBtn">Reset</button>
       </div>
     </div>
 
     <div class="card hidden" id="resultCard">
-      <h2>????</h2>
+      <h2>Result</h2>
       <p id="overallText"></p>
       <table>
         <thead>
           <tr>
-            <th>??</th>
-            <th>??</th>
-            <th>??</th>
-            <th>???</th>
-            <th>??</th>
+            <th>Subscale</th>
+            <th>Score</th>
+            <th>Range</th>
+            <th>Percent</th>
+            <th>Interpretation</th>
           </tr>
         </thead>
         <tbody id="resultBody"></tbody>
       </table>
       <p class="muted" style="margin-top:10px;">
-        ???????????????????????????????????????????????????????????????????
+        Note: The original study indicates subscales should be interpreted independently. This report keeps subscale-based scoring and adds a practical summary for reference only.
       </p>
     </div>
   </div>
@@ -278,7 +278,7 @@
       const total = active.questions.length;
       for (let i = 1; i <= total; i++) {
         if (answers[i] === undefined) {
-          alert(`????? ${i} ??`);
+          alert(`Please complete item ${i} first.`);
           return;
         }
       }
@@ -310,13 +310,13 @@
 
     function classify(pct, positive) {
       if (positive) {
-        if (pct >= 70) return { label: "????", cls: "low", detail: "????????????????????" };
-        if (pct >= 40) return { label: "??", cls: "mid", detail: "???????????????????" };
-        return { label: "??", cls: "high", detail: "??????????????????????" };
+        if (pct >= 70) return { label: "Strong", cls: "low", detail: "This protective factor is a clear strength in the relationship." };
+        if (pct >= 40) return { label: "Moderate", cls: "mid", detail: "This area is acceptable but can be strengthened through communication." };
+        return { label: "Weak", cls: "high", detail: "This area is weak and should be prioritized for improvement." };
       }
-      if (pct >= 70) return { label: "???", cls: "high", detail: "?????????????????????" };
-      if (pct >= 40) return { label: "???", cls: "mid", detail: "?????????????????" };
-      return { label: "???", cls: "low", detail: "??????????????????" };
+      if (pct >= 70) return { label: "High Risk", cls: "high", detail: "This subscale may have substantial negative impact on remarital quality." };
+      if (pct >= 40) return { label: "Moderate Risk", cls: "mid", detail: "This subscale indicates notable pressure and should be monitored." };
+      return { label: "Low Risk", cls: "low", detail: "This subscale currently appears relatively stable." };
     }
 
     function renderResult(rows) {
@@ -333,20 +333,20 @@
         resultBody.appendChild(tr);
       });
       const riskRows = rows.filter(r => !r.positive);
-      const highRisk = riskRows.filter(r => r.level.label === "???").length;
-      const midRisk = riskRows.filter(r => r.level.label === "???").length;
-      const strengths = rows.filter(r => r.positive && r.level.label === "????").length;
+      const highRisk = riskRows.filter(r => r.level.label === "High Risk").length;
+      const midRisk = riskRows.filter(r => r.level.label === "Moderate Risk").length;
+      const strengths = rows.filter(r => r.positive && r.level.label === "Strong").length;
 
-      let summary = "??????????????????????????????????";
+      let summary = "Focus first on higher-risk subscales and build concrete communication plans around those topics.";
       if (highRisk === 0 && midRisk <= 1) {
-        summary = "????????????????????????????????????????????????";
+        summary = "Overall profile is relatively stable. Keep regular check-ins, especially around stepfamily boundaries and ex-spouse related issues.";
       } else if (highRisk <= 1 && midRisk <= 2) {
-        summary = "?????????????????????????????????????????????";
+        summary = "There is moderate relationship pressure. Prioritize the middle/high-risk areas before tensions accumulate.";
       } else if (highRisk >= 2) {
-        summary = "?????????????????????????????/????????????????????";
+        summary = "Multiple key subscales are in high-risk range. Structured couple dialogue or professional counseling is recommended.";
       }
       if (strengths > 0) {
-        summary += " ?????????????????????????????";
+        summary += " You also show strengths in protective subscales that can support improvement.";
       }
       overallText.textContent = summary;
     }
